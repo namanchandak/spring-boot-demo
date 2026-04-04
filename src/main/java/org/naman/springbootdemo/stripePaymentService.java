@@ -6,6 +6,6 @@ public class stripePaymentService implements PaymentService {
     {
         System.out.println("stripe");
 
-        System.out.println("amount"+ amount);
+        System.out.println("amount "+ amount);
     }
 }
