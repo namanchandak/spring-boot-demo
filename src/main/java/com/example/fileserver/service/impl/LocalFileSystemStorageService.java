@@ -17,7 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
-import java.util.stream.Stream;
 import org.springframework.core.io.Resource;
 
 
@@ -28,11 +27,6 @@ public class LocalFileSystemStorageService implements StorageService {
     private FileRepository FileOps;
 
     private final Path rootLocation = Paths.get("files");
-
-    @Override
-    public void init() {
-
-    }
 
     @Override
     public void store(MultipartFile file){
@@ -66,13 +60,6 @@ public class LocalFileSystemStorageService implements StorageService {
     }
 
     @Override
-    public Stream<Path> loadAll() {
-        return Stream.empty();
-    }
-
-
-
-    @Override
     public Resource loadAsResource(String fileId) {
 
         File Myfile = FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
@@ -104,11 +91,6 @@ public class LocalFileSystemStorageService implements StorageService {
     @Override
     public File fileMetaData(String fileId) {
         return FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
-
-    }
-
-    @Override
-    public void deleteAll() {
 
     }
 

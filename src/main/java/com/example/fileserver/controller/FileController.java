@@ -64,7 +64,6 @@ public class FileController {
     public ResponseEntity<Map<String, String>> deleteFile(@PathVariable String fileId)
     {
         storageService.deleteById(fileId);
-
         Map<String, String> response = Collections.singletonMap("message", "item with id" + fileId + " deleted successfully");
 
         return  ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
