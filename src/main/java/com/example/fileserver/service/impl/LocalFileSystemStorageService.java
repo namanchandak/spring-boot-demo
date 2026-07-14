@@ -55,7 +55,7 @@ public class LocalFileSystemStorageService implements StorageService {
             File fileItem = new File();
             fileItem.setFileName(file.getOriginalFilename());
             fileItem.setCreatedAt(Instant.now());
-
+            fileItem.setBytes(file.getSize());
             FileOps.save(fileItem);
 
         } catch (IOException e) {

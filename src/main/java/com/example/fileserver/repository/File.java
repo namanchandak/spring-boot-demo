@@ -19,4 +19,5 @@ public class File {
     private String id;
     private String fileName;
     private Instant createdAt;
+    private long bytes;
 }
