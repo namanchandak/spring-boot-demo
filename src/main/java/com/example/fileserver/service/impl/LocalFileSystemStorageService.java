@@ -4,8 +4,10 @@ import com.example.fileserver.exception.StorageException;
 import com.example.fileserver.repository.File;
 import com.example.fileserver.repository.FileRepository;
 import com.example.fileserver.service.StorageService;
+import org.apache.tomcat.util.http.fileupload.FileItem;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -15,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 
@@ -75,8 +78,9 @@ public class LocalFileSystemStorageService implements StorageService {
     }
 
     @Override
-    public Resource loadAsResource(String filename) {
-        return null;
+    public File loadAsResource(String fileId) {
+        return FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
+
     }
 
     @Override

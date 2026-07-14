@@ -1,14 +1,16 @@
 package com.example.fileserver.controller;
 
 
-import com.example.fileserver.repository.FileRepository;
+import com.example.fileserver.repository.File;
 import com.example.fileserver.service.StorageService;
-import com.example.fileserver.service.impl.LocalFileSystemStorageService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.tomcat.util.http.fileupload.FileItem;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/files")
@@ -34,4 +36,17 @@ public class FileController {
         System.out.println("File Uploaded Successfully");
 
     }
+
+    @GetMapping("/{fileId}")
+    public ResponseEntity<File> getFileByID(@PathVariable String fileId)
+    {
+        File file = storageService.loadAsResource(fileId);
+
+        if (file == null)
+            return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\""  + "\"").body(file);
+    }
+
 }
