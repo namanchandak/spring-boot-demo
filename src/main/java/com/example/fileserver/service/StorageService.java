@@ -24,4 +24,6 @@ public interface StorageService{
 
     void deleteAll();
 
+    void deleteById(String fileId);
+
 }

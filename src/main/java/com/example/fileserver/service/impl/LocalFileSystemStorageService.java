@@ -117,4 +117,13 @@ public class LocalFileSystemStorageService implements StorageService {
         return rootLocation.resolve(filename);
     }
 
+    @Override
+    public void deleteById(String fileId)
+    {
+        fileMetaData(fileId);
+
+        FileOps.deleteById(fileId);
+        return;
+    }
+
 }

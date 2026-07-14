@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Optional;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/v1/files")
@@ -57,6 +57,18 @@ public class FileController {
 
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=\"" + file.getFilename() + "\"").body(file);
+
+    }
+
+    @DeleteMapping("/{fileId}")
+    public ResponseEntity<Map<String, String>> deleteFile(@PathVariable String fileId)
+    {
+        storageService.deleteById(fileId);
+
+        Map<String, String> response = Collections.singletonMap("message", "item with id" + fileId + " deleted successfully");
+
+        return  ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"" + "\"").body(response);
 
     }
 
