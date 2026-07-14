@@ -18,7 +18,9 @@ public interface StorageService{
 
     Path load(String filename);
 
-    File loadAsResource(String filename);
+    Resource loadAsResource(String filename);
+
+    File fileMetaData(String fileId);
 
     void deleteAll();
 

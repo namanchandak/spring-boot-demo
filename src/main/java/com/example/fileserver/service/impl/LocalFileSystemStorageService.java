@@ -1,24 +1,24 @@
 package com.example.fileserver.service.impl;
 
 import com.example.fileserver.exception.StorageException;
+import com.example.fileserver.exception.StorageFileNotFoundException;
 import com.example.fileserver.repository.File;
 import com.example.fileserver.repository.FileRepository;
 import com.example.fileserver.service.StorageService;
-import org.apache.tomcat.util.http.fileupload.FileItem;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.stream.Stream;
+import org.springframework.core.io.Resource;
 
 
 @Service
@@ -36,8 +36,6 @@ public class LocalFileSystemStorageService implements StorageService {
 
     @Override
     public void store(MultipartFile file){
-
-
 
         if (file.isEmpty()) {
             throw new StorageException("Failed to store empty file.");
@@ -72,13 +70,39 @@ public class LocalFileSystemStorageService implements StorageService {
         return Stream.empty();
     }
 
+
+
     @Override
-    public Path load(String filename) {
-        return null;
+    public Resource loadAsResource(String fileId) {
+
+        File Myfile = FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
+        String fileName = Myfile.getFileName();
+        try {
+            System.out.println("Reached here "+ fileName);
+
+            Path file = load(fileName);
+
+
+            System.out.println("Exists = " + Files.exists(file));
+
+            System.out.println(file+ " -------file");
+            Resource resource = new UrlResource(file.toUri());
+            if (resource.exists() || resource.isReadable()) {
+                return resource;
+            }
+            else {
+                throw new StorageFileNotFoundException(
+                        "Could not read file: " + fileName);
+
+            }
+        }
+        catch (MalformedURLException e) {
+            throw new StorageFileNotFoundException("Could not read file: " + fileName, e);
+        }
     }
 
     @Override
-    public File loadAsResource(String fileId) {
+    public File fileMetaData(String fileId) {
         return FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
 
     }
@@ -86,6 +110,11 @@ public class LocalFileSystemStorageService implements StorageService {
     @Override
     public void deleteAll() {
 
+    }
+
+    @Override
+    public Path load(String filename) {
+        return rootLocation.resolve(filename);
     }
 
 }
