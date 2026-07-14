@@ -1,7 +1,10 @@
 package com.example.fileserver.service.impl;
 
 import com.example.fileserver.exception.StorageException;
+import com.example.fileserver.repository.File;
+import com.example.fileserver.repository.FileRepository;
 import com.example.fileserver.service.StorageService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,11 +14,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
 import java.util.stream.Stream;
 
 
 @Service
 public class LocalFileSystemStorageService implements StorageService {
+
+    @Autowired
+    private FileRepository FileOps;
 
     private final Path rootLocation = Paths.get("files");
 
@@ -26,6 +33,8 @@ public class LocalFileSystemStorageService implements StorageService {
 
     @Override
     public void store(MultipartFile file){
+
+
 
         if (file.isEmpty()) {
             throw new StorageException("Failed to store empty file.");
@@ -42,6 +51,13 @@ public class LocalFileSystemStorageService implements StorageService {
         try (InputStream inputStream = file.getInputStream()) {
             Files.copy(inputStream, destinationFile,
                     StandardCopyOption.REPLACE_EXISTING);
+
+            File fileItem = new File();
+            fileItem.setFileName(file.getOriginalFilename());
+            fileItem.setCreatedAt(Instant.now());
+
+            FileOps.save(fileItem);
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -68,15 +84,4 @@ public class LocalFileSystemStorageService implements StorageService {
 
     }
 
-    ;
-
-//    @Override
-//    public void saveFileMetaData(){
-//
-//    };
-//
-//    @Override
-//    public  void saveFile(){
-//
-//    };
 }
