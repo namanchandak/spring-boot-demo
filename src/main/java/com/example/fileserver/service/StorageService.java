@@ -10,7 +10,7 @@ import org.springframework.core.io.Resource;
 
 public interface StorageService{
 
-    void store(MultipartFile file);
+    File store(MultipartFile file);
 
     Path load(String filename);
 

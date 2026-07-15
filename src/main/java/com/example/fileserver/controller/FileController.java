@@ -1,14 +1,16 @@
 package com.example.fileserver.controller;
 
+import com.example.fileserver.dto.DeleteResponse;
+import com.example.fileserver.dto.FileMetadataResponse;
+import com.example.fileserver.dto.FileUploadResponse;
 import com.example.fileserver.repository.File;
 import com.example.fileserver.service.StorageService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.*;
 
 @RestController
 @RequestMapping("/api/v1/files")
@@ -21,53 +23,46 @@ public class FileController {
     }
 
     @GetMapping("/health")
-    public void checkHealth()
-    {
-        System.out.println("Server Health is fine");
+    public ResponseEntity<Void> checkHealth() {
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/")
-    public void UploadFile(@RequestParam("file") MultipartFile file)
-    {
-        storageService.store(file);
-
-        System.out.println("File Uploaded Successfully");
+    public ResponseEntity<FileUploadResponse> uploadFile(@RequestParam("file") MultipartFile file) {
+        File saved = storageService.store(file);
+        FileUploadResponse response = new FileUploadResponse(
+                saved.getId(),
+                saved.getFileName(),
+                saved.getBytes(),
+                saved.getCreatedAt()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{fileId}/metadata")
-    public ResponseEntity<File> getFileByID(@PathVariable String fileId)
-    {
+    public ResponseEntity<FileMetadataResponse> getFileById(@PathVariable String fileId) {
         File file = storageService.fileMetaData(fileId);
-
-        if (file == null)
-            return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\""  + "\"").body(file);
+        FileMetadataResponse response = new FileMetadataResponse(
+                file.getId(),
+                file.getFileName(),
+                file.getBytes(),
+                file.getCreatedAt()
+        );
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{fileId}")
-    public ResponseEntity<Resource> downloadFileById(@PathVariable String fileId)
-    {
-        Resource file = storageService.loadAsResource(fileId);
-
-        if (file == null)
-            return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"" + file.getFilename() + "\"").body(file);
-
+    public ResponseEntity<Resource> downloadFileById(@PathVariable String fileId) {
+        Resource resource = storageService.loadAsResource(fileId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + resource.getFilename() + "\"")
+                .body(resource);
     }
 
     @DeleteMapping("/{fileId}")
-    public ResponseEntity<Map<String, String>> deleteFile(@PathVariable String fileId)
-    {
+    public ResponseEntity<DeleteResponse> deleteFile(@PathVariable String fileId) {
         storageService.deleteById(fileId);
-        Map<String, String> response = Collections.singletonMap("message", "item with id" + fileId + " deleted successfully");
-
-        return  ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"" + "\"").body(response);
-
+        return ResponseEntity.ok(new DeleteResponse(fileId, "File deleted successfully."));
     }
-
 }

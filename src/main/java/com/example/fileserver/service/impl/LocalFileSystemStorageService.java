@@ -28,56 +28,49 @@ public class LocalFileSystemStorageService implements StorageService {
     private final Path rootLocation = Paths.get("files");
 
     @Override
-    public void store(MultipartFile file){
+    public File store(MultipartFile file) {
 
         if (file.isEmpty()) {
             throw new StorageException("Failed to store empty file.");
         }
+
         Path destinationFile = this.rootLocation.resolve(
                         Paths.get(file.getOriginalFilename()))
                 .normalize().toAbsolutePath();
 
         if (!destinationFile.getParent().equals(this.rootLocation.toAbsolutePath())) {
-            // This is a security check
-            throw new StorageException(
-                    "Cannot store file outside current directory.");
+            throw new StorageException("Cannot store file outside current directory.");
         }
 
-        if(file.getSize() >100000)
-        {
-            throw new StorageException(
-                    "Large files are not allowed");
+        if (file.getSize() > 100_000) {
+            throw new StorageException("Large files are not allowed (max 100 KB).");
         }
 
         try (InputStream inputStream = file.getInputStream()) {
-            Files.copy(inputStream, destinationFile,
-                    StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
 
             File fileItem = new File();
             fileItem.setFileName(file.getOriginalFilename());
             fileItem.setCreatedAt(Instant.now());
             fileItem.setBytes(file.getSize());
-            FileOps.save(fileItem);
+            return FileOps.save(fileItem);
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new StorageException("Failed to store file: " + e.getMessage(), e);
         }
-
     }
 
     @Override
     public Resource loadAsResource(String fileId) {
 
-        File Myfile = FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
+        File Myfile = FileOps.findById(fileId).orElseThrow(() -> new StorageFileNotFoundException("No file with id " + fileId));
+
         String fileName = Myfile.getFileName();
         try {
-            System.out.println("Reached here "+ fileName);
+//            System.out.println("Reached here "+ fileName);
 
             Path file = load(fileName);
 
-//            System.out.println("Exists = " + Files.exists(file));
-//
-//            System.out.println(file+ " -------file");
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() || resource.isReadable()) {
                 return resource;
@@ -95,7 +88,7 @@ public class LocalFileSystemStorageService implements StorageService {
 
     @Override
     public File fileMetaData(String fileId) {
-        return FileOps.findById(fileId).orElseThrow(() -> new StorageException("File not found"));
+        return FileOps.findById(fileId).orElseThrow(() -> new StorageFileNotFoundException("File not found"));
 
     }
 
