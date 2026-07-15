@@ -10,19 +10,13 @@ import org.springframework.core.io.Resource;
 
 public interface StorageService{
 
-//    void init();
-
     void store(MultipartFile file);
-
-//    Stream<Path> loadAll();
 
     Path load(String filename);
 
     Resource loadAsResource(String filename);
 
     File fileMetaData(String fileId);
-
-//    void deleteAll();
 
     void deleteById(String fileId);
 

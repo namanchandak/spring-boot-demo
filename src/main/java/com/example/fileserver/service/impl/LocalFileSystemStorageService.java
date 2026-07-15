@@ -19,7 +19,6 @@ import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import org.springframework.core.io.Resource;
 
-
 @Service
 public class LocalFileSystemStorageService implements StorageService {
 
@@ -43,6 +42,13 @@ public class LocalFileSystemStorageService implements StorageService {
             throw new StorageException(
                     "Cannot store file outside current directory.");
         }
+
+        if(file.getSize() >100000)
+        {
+            throw new StorageException(
+                    "Large files are not allowed");
+        }
+
         try (InputStream inputStream = file.getInputStream()) {
             Files.copy(inputStream, destinationFile,
                     StandardCopyOption.REPLACE_EXISTING);
@@ -69,10 +75,9 @@ public class LocalFileSystemStorageService implements StorageService {
 
             Path file = load(fileName);
 
-
-            System.out.println("Exists = " + Files.exists(file));
-
-            System.out.println(file+ " -------file");
+//            System.out.println("Exists = " + Files.exists(file));
+//
+//            System.out.println(file+ " -------file");
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() || resource.isReadable()) {
                 return resource;
@@ -105,7 +110,6 @@ public class LocalFileSystemStorageService implements StorageService {
         fileMetaData(fileId);
 
         FileOps.deleteById(fileId);
-        return;
     }
 
 }
