@@ -5,6 +5,8 @@ import com.example.fileserver.dto.FileMetadataResponse;
 import com.example.fileserver.dto.FileUploadResponse;
 import com.example.fileserver.repository.File;
 import com.example.fileserver.service.StorageService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,11 +24,21 @@ public class FileController {
         this.storageService = storageService;
     }
 
+    @Operation(summary = "Health check.",
+            description = "Returns 200 if the server is up.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Server is healthy! Shoot")
+    })
     @GetMapping("/health")
     public ResponseEntity<Void> checkHealth() {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Upload File",
+            description = "Returns 200 if File uploaded Success",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "File uploaded")
+            })
     @PostMapping("/")
     public ResponseEntity<FileUploadResponse> uploadFile(@RequestParam("file") MultipartFile file) {
         File saved = storageService.store(file);
