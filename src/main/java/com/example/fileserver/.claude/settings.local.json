@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn -f /Users/work/Downloads/fileServer/pom.xml compile)",
+      "Bash(java -version)",
+      "Bash(mvn -f /Users/work/Downloads/fileServer/pom.xml compile -e)"
+    ]
+  }
+}

@@ -31,7 +31,11 @@ public class FileController {
     })
     @GetMapping("/health")
     public ResponseEntity<Void> checkHealth() {
+        int x = 10;
+        System.out.println(x);
         return ResponseEntity.ok().build();
+
+
     }
 
     @Operation(summary = "Upload File",
